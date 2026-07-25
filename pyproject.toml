@@ -13,6 +13,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Deployed demo: lets the worker co-host the mock reservation fixture so the
+# hosted agent has a backend to call (LUMA_EMBED_API=1). See src/embedded_api.py.
+demo = [
+    "fastapi==0.115.12",
+    "uvicorn[standard]==0.34.2",
+    "pydantic==2.11.4",
+]
 dev = [
     "pytest~=8.3",
     "pytest-asyncio~=0.24",

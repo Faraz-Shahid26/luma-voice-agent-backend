@@ -1,5 +1,6 @@
 .env
 .env.local
+.env.deploy
 .venv/
 __pycache__/
 *.pyc
@@ -8,3 +9,7 @@ logs/
 *.jsonl
 .pytest_cache/
 .DS_Store
+
+# Frontend is its own repository (livekit-examples/agent-starter-react fork),
+# deployed separately to Vercel. Kept out of this repo to avoid a nested clone.
+agent-starter-react/

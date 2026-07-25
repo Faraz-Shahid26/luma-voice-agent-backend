@@ -14,15 +14,22 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 COPY src/ ./src/
-COPY mock_api/seed_data.json ./mock_api/seed_data.json
+# The mock reservation API is a test fixture, co-hosted in the deployed demo so
+# the worker has a backend to call. LUMA_API_BASE repoints it at a real service.
+COPY mock_api/ ./mock_api/
 
-RUN pip install --no-cache-dir -e .
+RUN pip install --no-cache-dir -e ".[demo]"
 
 # Bake the VAD and turn-detector weights into the image. Downloading these at
 # container start would put a cold-start penalty inside the first caller's turn.
+#
+# HF_HOME must live under /app rather than the default /root/.cache: this step
+# runs as root but the container runs as uid 10001, which cannot read /root.
+# Without this the weights are silently re-downloaded during the first call.
+ENV HF_HOME=/app/.cache/huggingface
 RUN python src/agent.py download-files
 
-# Don't run as root.
+# Don't run as root. This also takes ownership of the model cache above.
 RUN useradd --create-home --uid 10001 agent && chown -R agent:agent /app
 USER agent
 

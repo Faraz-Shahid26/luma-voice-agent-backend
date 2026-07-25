@@ -39,6 +39,7 @@ from livekit.agents import (  # noqa: E402
 from livekit.plugins import deepgram, google, silero  # noqa: E402
 from livekit.plugins.turn_detector.english import EnglishModel  # noqa: E402
 
+import embedded_api  # noqa: E402
 from booking_agent import BOOKING_VOICE, LumaAgent  # noqa: E402
 from obs import TurnLogger, configure_logging  # noqa: E402
 from reservations import ReservationClient  # noqa: E402
@@ -130,6 +131,11 @@ async def entrypoint(ctx: JobContext) -> None:
 
 
 if __name__ == "__main__":
+    configure_logging()
+    # Deployed demo only (LUMA_EMBED_API=1): co-locate the mock reservation
+    # fixture so the worker has something to call. No-op locally.
+    embedded_api.start_if_enabled()
+
     cli.run_app(
         WorkerOptions(
             entrypoint_fnc=entrypoint,
