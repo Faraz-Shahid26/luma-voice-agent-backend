@@ -3,7 +3,7 @@
     "id": "T1",
     "name": "Create available reservation",
     "pass": true,
-    "outcome": "booked LUMA-7E60 2026-08-14 18:00 x4",
+    "outcome": "booked LUMA-F806 2026-08-14 18:00 x4",
     "tool_calls": [
       "check_availability",
       "create_reservation"
@@ -16,7 +16,7 @@
     "id": "T2",
     "name": "Unavailable time",
     "pass": true,
-    "outcome": "offered API alternatives, booked 19:30 (LUMA-86CC)",
+    "outcome": "offered API alternatives, booked 19:30 (LUMA-D61D)",
     "tool_calls": [
       "check_availability",
       "check_availability",
@@ -30,7 +30,7 @@
     "id": "T3",
     "name": "Correction and barge-in",
     "pass": true,
-    "outcome": "booked party of 4 on 2026-08-15 (LUMA-C346)",
+    "outcome": "booked party of 4 on 2026-08-15 (LUMA-B3A3)",
     "tool_calls": [
       "check_availability",
       "check_availability",
@@ -83,7 +83,7 @@
     "id": "T7",
     "name": "Duplicate protection",
     "pass": true,
-    "outcome": "one record (LUMA-E4ED); replay returned same id",
+    "outcome": "one record (LUMA-C33B); replay returned same id",
     "tool_calls": [
       "check_availability",
       "create_reservation"

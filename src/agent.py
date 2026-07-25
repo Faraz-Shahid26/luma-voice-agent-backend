@@ -51,9 +51,14 @@ log = logging.getLogger("luma")
 # lowest round-trip and emitted correct tool arguments first time.
 LLM_MODEL = os.getenv("LUMA_LLM_MODEL", "gemini-3.1-flash-lite")
 
-# Domain vocabulary for Nova-3 keyterm prompting. Confirmation codes and the
-# restaurant name are exactly the tokens a general model mis-transcribes.
-KEYTERMS = ["Luma", "Luma Bistro", "LUMA", "reservation", "confirmation code"]
+# Domain vocabulary for Nova-3 keyterm prompting. "Luma" and "Bistro" are the
+# tokens observed to fail: a round-trip through Aura-2 came back as "Wuma
+# Bistro" and "Luma Vistro". Honest caveat — in that small sample keyterms did
+# not measurably fix it, so this is cheap insurance rather than a proven win.
+# Deepgram's smart_format is deliberately left off: it rendered the spoken code
+# "LUMA 4821" as "Luma4800And21", which is worse than the unformatted text.
+# Spoken codes are repaired in domain.normalize_confirmation_code instead.
+KEYTERMS = ["Luma", "Luma Bistro", "Bistro", "reservation", "confirmation code"]
 
 GREETING = "Thanks for calling Luma Bistro. How can I help you?"
 
@@ -84,10 +89,11 @@ def build_session(vad, userdata: Userdata) -> AgentSession:
         llm=google.LLM(model=LLM_MODEL, temperature=0.3),
         # Session default voice; HumanAgent overrides it so the transfer is audible.
         tts=deepgram.TTS(model=BOOKING_VOICE, mip_opt_out=True),
-        # Semantic end-of-turn detection rather than raw silence. Keeps endpointing
-        # under our control and measurable, which STT-side EOT would not.
-        turn_detection=EnglishModel(),
         turn_handling={
+            # Semantic end-of-turn detection rather than raw silence. Keeps
+            # endpointing under our control and measurable, which delegating EOT
+            # to the STT vendor would not.
+            "turn_detection": EnglishModel(),
             # Default is 0.5s. Reservation callers are purposeful rather than
             # chatty, so a shorter floor is safe and is the single largest
             # latency lever available. max_delay is the backstop for trailing off.

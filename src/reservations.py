@@ -14,7 +14,7 @@ from typing import Any
 
 import aiohttp
 
-from domain import idempotency_key, normalize_phone
+from domain import idempotency_key, normalize_confirmation_code, normalize_phone
 from errors import ApiFailure
 from faults import FaultInjector
 
@@ -139,7 +139,13 @@ class ReservationClient:
         if phone:
             params["phone"] = normalize_phone(phone)
         if confirmation_code:
-            params["confirmation_code"] = confirmation_code.strip().upper()
+            # Spoken codes arrive in several shapes ("four eight two one",
+            # "forty eight twenty one"). Fall back to the raw string so a code
+            # we fail to parse still gets tried rather than silently dropped.
+            params["confirmation_code"] = (
+                normalize_confirmation_code(confirmation_code)
+                or confirmation_code.strip().upper()
+            )
 
         body = await self._request("GET", "/reservations/search",
                                    endpoint="search", params=params)

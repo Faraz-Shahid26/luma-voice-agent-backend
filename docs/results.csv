@@ -1,0 +1,4 @@
+group,stage,field,n,p50_ms,p95_ms,mean_ms,max_ms
+all turns,LLM first token,llm_ttft_ms,54,727.5,1603.0,814.4,1808.4
+no tool call,LLM first token,llm_ttft_ms,21,718.1,1603.0,857.7,1662.0
+with tool call,LLM first token,llm_ttft_ms,33,727.5,971.0,786.8,1808.4

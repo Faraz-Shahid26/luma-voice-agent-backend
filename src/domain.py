@@ -197,6 +197,114 @@ def idempotency_key(name: str, phone_e164: str, date_iso: str, time_hhmm: str,
     return hashlib.sha256(material.encode()).hexdigest()[:32]
 
 
+_UNITS = {
+    "zero": 0, "oh": 0, "o": 0, "one": 1, "two": 2, "three": 3, "four": 4, "for": 4,
+    "five": 5, "six": 6, "seven": 7, "eight": 8, "ate": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+    "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fourty": 40, "fifty": 50,
+         "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+
+
+def _words_to_digits(tokens: list[str]) -> str:
+    """Turn a run of spoken number words into a digit string.
+
+    Callers read a four-digit code in several ways and speech-to-text renders
+    each differently:
+
+        "four eight two one"                    -> 4 8 2 1
+        "forty eight twenty one"                -> 48 21
+        "four thousand eight hundred twenty one" -> 4821 (one value)
+
+    Handled here rather than left to the model, because a misread confirmation
+    code sends the caller down a "no booking found" path that is hard to recover
+    from mid-call.
+    """
+    out: list[str] = []
+    total = 0                  # value accumulated by "thousand"/"hundred"
+    current: int | None = None  # None distinguishes "nothing yet" from a spoken zero
+    compound = False
+
+    def flush() -> None:
+        nonlocal total, current, compound
+        if compound:
+            out.append(str(total + (current or 0)))
+        elif current is not None:
+            out.append(str(current))
+        total = 0
+        current = None
+        compound = False
+
+    for tok in tokens:
+        if tok in ("and", "hyphen", "dash"):
+            continue
+
+        if tok.isdigit():
+            flush()
+            out.append(tok)
+        elif tok in ("zero", "oh", "o"):
+            # Never part of a compound; "zero zero seven" is three digits.
+            flush()
+            out.append("0")
+        elif tok == "thousand":
+            total += (current or 1) * 1000
+            current = None
+            compound = True
+        elif tok == "hundred":
+            total += (current or 1) * 100
+            current = None
+            compound = True
+        elif tok in _TENS:
+            if current is not None and not compound:
+                out.append(str(current))
+                current = None
+            current = (current or 0) + _TENS[tok]
+        elif tok in _UNITS:
+            val = _UNITS[tok]
+            if current is not None and current % 10 == 0 and 20 <= current < 100:
+                current += val          # "twenty one" -> 21
+            elif compound:
+                current = (current or 0) + val
+            else:
+                if current is not None:
+                    out.append(str(current))
+                current = val
+        else:
+            flush()
+    flush()
+    return "".join(out)
+
+
+def normalize_confirmation_code(raw: str) -> str | None:
+    """Normalise a spoken or typed confirmation code to 'LUMA-XXXX'.
+
+    Returns None when no four-digit code can be recovered, so the caller can be
+    asked to repeat it rather than being told no booking exists.
+    """
+    if not raw:
+        return None
+
+    text = raw.strip().casefold().replace("-", " ").replace("_", " ")
+    text = re.sub(r"[^a-z0-9 ]", " ", text)
+    # Split letter/digit boundaries so "luma4821" and the smart-format artefact
+    # "luma4800and21" tokenise the same way a spoken code does.
+    text = re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", text)
+    tokens = text.split()
+
+    # Drop the spoken prefix in whatever form it arrived.
+    while tokens and not (tokens[0].isdigit() or tokens[0] in _UNITS or tokens[0] in _TENS):
+        tokens.pop(0)
+
+    digits = _words_to_digits(tokens)
+    if len(digits) == 4:
+        return f"LUMA-{digits}"
+    # A compound read can overshoot ("4800" + "21"); keep the leading four.
+    if len(digits) > 4:
+        return f"LUMA-{digits[:4]}"
+    return None
+
+
 def resolve_relative_date(text: str) -> str | None:
     """Best-effort resolution of 'today'/'tomorrow'/weekday names against LUMA_NOW.
 

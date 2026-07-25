@@ -33,6 +33,7 @@ from livekit.plugins import google  # noqa: E402
 
 from agent import LLM_MODEL, Userdata  # noqa: E402
 from booking_agent import LumaAgent  # noqa: E402
+from obs import TurnLogger  # noqa: E402
 from reservations import ReservationClient  # noqa: E402
 from state import SessionState  # noqa: E402
 
@@ -96,6 +97,13 @@ async def harness(api):
         userdata=Userdata(state=state, client=api),
         llm=google.LLM(model=LLM_MODEL, temperature=0.0),
     )
+
+    # Capture the LLM leg from the text tier too. There is no audio here, so
+    # endpointing and TTS fields stay null — those come from console/room runs.
+    # Tagged separately so the two are never blended in the reported figures.
+    turns = TurnLogger(session, state, run_id="evaltext", log_dir=str(ROOT / "logs"))
+    turns.attach()
+
     await session.start(agent=LumaAgent())
     try:
         yield _Harness(session, state, api)
