@@ -13,3 +13,6 @@ logs/
 # Frontend is its own repository (livekit-examples/agent-starter-react fork),
 # deployed separately to Vercel. Kept out of this repo to avoid a nested clone.
 agent-starter-react/
+
+# Editable-install build artefacts
+*.egg-info/
