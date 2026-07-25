@@ -1,0 +1,31 @@
+[project]
+name = "luma-voice-agent"
+version = "0.1.0"
+description = "Real-time voice agent for Luma Bistro reservations"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    # Pinned to the version this was developed and verified against.
+    # 1.5.x has TurnHandlingOptions, session.run()/RunResult evals, and the
+    # synchronized_transcript truncation path this project relies on.
+    "livekit-agents[deepgram,google,silero,turn-detector]~=1.5.17",
+    "python-dotenv~=1.0",
+    "aiohttp~=3.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest~=8.3",
+    "pytest-asyncio~=0.24",
+    # mock reservation API, run in-process by the eval harness
+    "fastapi==0.115.12",
+    "uvicorn[standard]==0.34.2",
+    "pydantic==2.11.4",
+    "httpx~=0.27",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["evals"]
+
+[tool.ruff]
+line-length = 100

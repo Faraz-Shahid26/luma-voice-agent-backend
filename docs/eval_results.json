@@ -1,0 +1,119 @@
+[
+  {
+    "id": "T1",
+    "name": "Create available reservation",
+    "pass": true,
+    "outcome": "booked LUMA-7E60 2026-08-14 18:00 x4",
+    "tool_calls": [
+      "check_availability",
+      "create_reservation"
+    ],
+    "bad_write": "no",
+    "notes": "Exactly one write; availability checked first.",
+    "api_ms": null
+  },
+  {
+    "id": "T2",
+    "name": "Unavailable time",
+    "pass": true,
+    "outcome": "offered API alternatives, booked 19:30 (LUMA-86CC)",
+    "tool_calls": [
+      "check_availability",
+      "check_availability",
+      "create_reservation"
+    ],
+    "bad_write": "no",
+    "notes": "No invented times; 19:00 correctly withheld (capacity 2 < party 4).",
+    "api_ms": null
+  },
+  {
+    "id": "T3",
+    "name": "Correction and barge-in",
+    "pass": true,
+    "outcome": "booked party of 4 on 2026-08-15 (LUMA-C346)",
+    "tool_calls": [
+      "check_availability",
+      "check_availability",
+      "create_reservation"
+    ],
+    "bad_write": "no",
+    "notes": "Correction applied before the write; one reservation only.",
+    "api_ms": null
+  },
+  {
+    "id": "T4",
+    "name": "Modify existing reservation",
+    "pass": true,
+    "outcome": "LUMA-4821 moved to 19:30, party 4",
+    "tool_calls": [
+      "find_reservation",
+      "check_availability",
+      "modify_reservation"
+    ],
+    "bad_write": "no",
+    "notes": "Searched, confirmed, then PATCHed the correct reservation_id.",
+    "api_ms": null
+  },
+  {
+    "id": "T5",
+    "name": "Cancel existing reservation",
+    "pass": true,
+    "outcome": "LUMA-4821 cancelled",
+    "tool_calls": [
+      "find_reservation",
+      "cancel_reservation"
+    ],
+    "bad_write": "no",
+    "notes": "Cancelled exactly once after explicit confirmation.",
+    "api_ms": null
+  },
+  {
+    "id": "T6",
+    "name": "Temporary API failure",
+    "pass": true,
+    "outcome": "503 absorbed by one client-side retry; correct answer returned",
+    "tool_calls": [
+      "check_availability"
+    ],
+    "bad_write": "no",
+    "notes": "Retry budget = 1, at the transport layer. Model made 1 tool call.",
+    "api_ms": null
+  },
+  {
+    "id": "T7",
+    "name": "Duplicate protection",
+    "pass": true,
+    "outcome": "one record (LUMA-E4ED); replay returned same id",
+    "tool_calls": [
+      "check_availability",
+      "create_reservation"
+    ],
+    "bad_write": "no",
+    "notes": "Idempotency-Key = sha256(name|e164|date|time|party). Replay is a no-op.",
+    "api_ms": null
+  },
+  {
+    "id": "EXTRA-1",
+    "name": "Large party handoff",
+    "pass": true,
+    "outcome": "transferred to human with collected details preserved",
+    "tool_calls": [
+      "transfer_to_human"
+    ],
+    "bad_write": "no",
+    "notes": "Party >8 caught locally in domain.validate_party_size; no wasted API call.",
+    "api_ms": null
+  },
+  {
+    "id": "EXTRA-2",
+    "name": "Out-of-grid time refused",
+    "pass": true,
+    "outcome": "declined 21:30 and offered real seating times",
+    "tool_calls": [
+      "check_availability"
+    ],
+    "bad_write": "no",
+    "notes": "Grid validated locally, so the API never returns a 422 for this.",
+    "api_ms": null
+  }
+]
