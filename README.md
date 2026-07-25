@@ -7,6 +7,18 @@ Three workflows: check availability and book; find and modify or cancel; and
 handle interruptions, corrections, API failures, bad tool arguments, repeated
 tool calls, silence and human handoff.
 
+### Live demo
+
+**https://luma-voice-agent.vercel.app/?code=hy1v80lz2iwn14tcbbi5**
+
+Click, allow the microphone, and talk. Worker runs on LiveKit Cloud in
+`eu-central`; frontend on Vercel.
+
+The `?code=` is required — the token route refuses to mint room-join tokens
+without it (see [`DECISIONS.md`](DECISIONS.md#11)). Rotate it any time by
+changing `ROOM_ACCESS_CODE` in Vercel. First connect after an idle period takes
+3–5s while the free-tier worker cold-starts.
+
 - **Decisions and trade-offs:** [`DECISIONS.md`](DECISIONS.md) — also answers the
   twelve questions in `docs/ARCHITECTURE_QUESTIONS.md` in order.
 - **Test results:** [`EVALUATION_RESULTS.md`](EVALUATION_RESULTS.md)
@@ -161,8 +173,12 @@ exercise the exhausted-retries handoff path.
 5. **In-memory API.** Restarting the mock API resets all state; it is
    single-worker by construction.
 6. **English only, one voice, one restaurant.** No multi-tenant or locale handling.
-7. **Deployment is configured but not live.** The worker is deliberately
-   Cloud-agnostic (see below); it has been run locally only.
+7. **Free-tier deployment limits.** 1,000 agent-session minutes/month and 5
+   concurrent sessions; the worker cold-starts in 3–5s after idling. Fine for a
+   demo, not a capacity plan.
+8. **The reservation API is co-hosted with the worker** in the deployed demo
+   (`LUMA_EMBED_API=1`). It is a test fixture, not part of the architecture —
+   `LUMA_API_BASE` repoints it at a real backend with no code change.
 
 ## Scaling
 

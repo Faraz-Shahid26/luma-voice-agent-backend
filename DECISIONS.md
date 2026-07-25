@@ -421,6 +421,20 @@ preference backed by a reason, not a claim that Pipecat is worse.
 that works behind every corporate NAT is not where the interesting work is. The
 free tier also covers the whole build.
 
+**As deployed:** worker on LiveKit Cloud Agents in `eu-central` (closest region
+to a UK reviewer), frontend on Vercel, both on free tiers with no card. The
+reservation fixture is co-hosted in the worker process (`LUMA_EMBED_API=1`) —
+a deployed worker cannot reach a reviewer's localhost, and the free hosts that
+would take a throwaway fixture sleep after ~15 minutes, which would put a
+30–60s cold start inside the caller's first tool call.
+
+One bug this surfaced that local runs never would: `download-files` executes as
+root during the image build and cached the turn-detector weights to
+`/root/.cache`, but the container runs as uid 10001 and could not read them —
+so the model was silently re-downloaded during the first call. `HF_HOME` now
+lives under `/app` and is chowned. Worth stating because it is exactly the class
+of problem that only appears once you actually run the image.
+
 **Migration path — deliberately preserved.** `LIVEKIT_URL`, `LIVEKIT_API_KEY`,
 `LIVEKIT_API_SECRET` are the only Cloud-specific configuration in the process.
 The same container runs against a self-hosted `livekit-server` with no code
@@ -522,5 +536,8 @@ Being direct, since these are the things I would probe:
   confident p95.
 - **The LLM is the latency bottleneck and it is on a free tier.** The honest fix
   is a paid tier or a faster host, not more prompt engineering.
-- **Not deployed.** The worker is Cloud-agnostic and the Dockerfile is real, but
-  it has only been run locally.
+- **The deployed demo co-hosts the reservation fixture** in the worker process.
+  Defensible for a fixture, but it does mean the deployed topology is not
+  identical to the local one.
+- **Free-tier deployment constraints are real**: 1,000 agent-session minutes per
+  month, 5 concurrent sessions, and a 3–5s cold start after idle.
