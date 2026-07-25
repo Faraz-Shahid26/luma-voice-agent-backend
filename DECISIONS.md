@@ -326,6 +326,20 @@ caller's name, phone number and full transcript in plaintext on local disk. The
 handoff payload is logged in full. That is fine for an assessment and not fine for
 real callers.
 
+**One real finding from deploying.** The frontend starter's `/api/token` route
+*hard-throws in production* with "THIS API ROUTE IS INSECURE". That is not a
+misconfiguration — the route mints a LiveKit room-join token to anyone who POSTs
+to it, so an open endpoint lets a stranger consume the project's minutes. The
+tempting fix is `IS_VERCEL_PREVIEW=true`, which just silences the warning and
+leaves the hole.
+
+Instead the route is gated on a shared `ROOM_ACCESS_CODE` passed as `?code=…` —
+a capability URL, compared in constant time. The reviewer still clicks one link;
+an anonymous scanner gets a 403. This is deliberately modest and I would not
+call it authentication: it is a demo access gate. A real deployment would mint
+tokens only for an authenticated session, scope the grant to a single room, and
+rate-limit per user.
+
 **Production.** Name, phone and confirmation code are PII; recorded audio is
 biometric-adjacent and attracts a higher bar. I would:
 
