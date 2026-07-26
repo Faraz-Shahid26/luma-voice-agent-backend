@@ -151,8 +151,20 @@ class TurnLogger:
             **self._tokens,
         }
 
-        with self.path.open("a") as fh:
-            fh.write(json.dumps(record) + "\n")
+        blob = json.dumps(record)
+
+        # Structured line to stdout. This is the one that matters in a
+        # container: a JSONL file inside the image is unreachable once
+        # deployed, and this is what `lk agent logs` (or any log shipper)
+        # picks up. scripts/measure.py can parse it back out of a log dump.
+        log.info("TURNLOG %s", blob)
+
+        # Local file as well, for the console/dev loop.
+        try:
+            with self.path.open("a") as fh:
+                fh.write(blob + "\n")
+        except OSError as exc:  # read-only filesystem in some deployments
+            log.debug("turn log file unavailable (%s); stdout only", exc)
 
         log.info(
             "turn=%d tool=%s e2e_from_vad=%sms (endpointing=%s llm_ttft=%s tts_ttfb=%s)",
