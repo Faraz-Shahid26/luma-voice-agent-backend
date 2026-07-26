@@ -1,26 +1,19 @@
 group,stage,field,n,p50_ms,p95_ms,mean_ms,max_ms
-audio: all turns,endpointing (VAD end -> turn commit),endpointing_ms,12,584.6,11170.7,1702.3,11170.7
-audio: all turns,STT finalisation,transcription_ms,14,415.6,11142.6,1341.9,11142.6
-audio: all turns,LLM first token,llm_ttft_ms,14,622.5,1677.7,894.9,1677.7
-audio: all turns,TTS first byte,tts_ttfb_ms,16,339.1,15460.7,1718.0,15460.7
-audio: all turns,TOTAL from turn commit,response_from_commit_ms,14,1135.1,16083.2,2590.6,16083.2
-audio: all turns,TOTAL from end of speech,response_from_vad_ms,12,1594.7,15769.3,3173.6,15769.3
-audio: no tool call,endpointing (VAD end -> turn commit),endpointing_ms,7,1174.3,11170.7,2500.7,11170.7
-audio: no tool call,STT finalisation,transcription_ms,8,415.6,11142.6,2097.2,11142.6
-audio: no tool call,LLM first token,llm_ttft_ms,8,822.3,1677.7,1085.2,1677.7
-audio: no tool call,TTS first byte,tts_ttfb_ms,10,884.7,2920.9,1039.9,2920.9
-audio: no tool call,TOTAL from turn commit,response_from_commit_ms,8,1703.1,4598.6,1916.4,4598.6
-audio: no tool call,TOTAL from end of speech,response_from_vad_ms,7,2281.9,15769.3,4329.6,15769.3
-audio: with tool call,endpointing (VAD end -> turn commit),endpointing_ms,5,584.6,597.3,584.4,597.3
-audio: with tool call,STT finalisation,transcription_ms,6,401.1,501.4,334.8,501.4
-audio: with tool call,LLM first token,llm_ttft_ms,6,613.5,810.8,641.3,810.8
-audio: with tool call,TTS first byte,tts_ttfb_ms,6,324.3,15460.7,2848.2,15460.7
-audio: with tool call,TOTAL from turn commit,response_from_commit_ms,6,997.4,16083.2,3489.5,16083.2
-audio: with tool call,TOTAL from end of speech,response_from_vad_ms,5,1490.8,1719.3,1555.2,1719.3
-text tier (LLM only),LLM first token,llm_ttft_ms,54,727.5,1603.0,814.4,1808.4
-audio: excluding provider stalls,endpointing (VAD end -> turn commit),endpointing_ms,9,584.6,1174.3,645.5,1174.3
-audio: excluding provider stalls,STT finalisation,transcription_ms,10,406.8,1110.7,428.7,1110.7
-audio: excluding provider stalls,LLM first token,llm_ttft_ms,10,607.5,1644.4,789.4,1644.4
-audio: excluding provider stalls,TTS first byte,tts_ttfb_ms,12,327.0,2453.4,633.2,2453.4
-audio: excluding provider stalls,TOTAL from turn commit,response_from_commit_ms,10,920.6,2529.1,1174.3,2529.1
-audio: excluding provider stalls,TOTAL from end of speech,response_from_vad_ms,9,1490.8,2281.9,1669.2,2281.9
+audio: all turns,endpointing (VAD end -> turn commit),endpointing_ms,10,572.5,584.5,569.5,584.5
+audio: all turns,STT finalisation,transcription_ms,10,321.1,562.7,345.3,562.7
+audio: all turns,LLM first token,llm_ttft_ms,10,517.9,576.6,479.9,576.6
+audio: all turns,TTS first byte,tts_ttfb_ms,11,372.8,720.6,408.4,720.6
+audio: all turns,TOTAL from turn commit,response_from_commit_ms,10,886.6,1121.9,857.1,1121.9
+audio: all turns,TOTAL from end of speech,response_from_vad_ms,10,1454.8,1705.9,1426.7,1705.9
+audio: no tool call,endpointing (VAD end -> turn commit),endpointing_ms,3,572.5,582.9,574.8,582.9
+audio: no tool call,STT finalisation,transcription_ms,3,323.7,418.1,336.7,418.1
+audio: no tool call,LLM first token,llm_ttft_ms,3,453.2,525.8,464.4,525.8
+audio: no tool call,TTS first byte,tts_ttfb_ms,4,367.7,720.6,420.6,720.6
+audio: no tool call,TOTAL from turn commit,response_from_commit_ms,3,781.8,826.0,785.0,826.0
+audio: no tool call,TOTAL from end of speech,response_from_vad_ms,3,1354.3,1408.9,1359.8,1408.9
+audio: with tool call,endpointing (VAD end -> turn commit),endpointing_ms,7,571.6,584.5,567.3,584.5
+audio: with tool call,STT finalisation,transcription_ms,7,320.9,562.7,348.9,562.7
+audio: with tool call,LLM first token,llm_ttft_ms,7,517.9,576.6,486.6,576.6
+audio: with tool call,TTS first byte,tts_ttfb_ms,7,374.9,710.3,401.5,710.3
+audio: with tool call,TOTAL from turn commit,response_from_commit_ms,7,895.8,1121.9,888.0,1121.9
+audio: with tool call,TOTAL from end of speech,response_from_vad_ms,7,1467.4,1705.9,1455.3,1705.9

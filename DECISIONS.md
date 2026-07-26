@@ -236,6 +236,28 @@ against both definitions of t-zero:
 Reporting only the second flatters the number by hiding a cost we chose. So the
 report is: total, of which endpointing, of which pipeline.
 
+**What the numbers turned out to be**, deployed in `eu-central`: 1455 ms p50 end
+of speech → first agent audio, max 1706 ms over 10 turns. Decomposed: endpointing
+573 ms, STT finalisation 321 ms, LLM first token 518 ms, TTS first byte 373 ms.
+
+Two findings from that data I would not have predicted:
+
+*Geography removed the tail, not the median.* Running the identical build from
+Islamabad instead of Frankfurt changed p50 by 36 ms — noise — but every maximum
+halved or better, and four multi-second Deepgram stalls disappeared entirely.
+The lesson is that the 302 ms round trip did not make each turn proportionally
+slower; it made occasional turns catastrophically slower. For a voice agent
+that distinction matters more than the average, because a caller notices one
+eleven-second pause far more than a uniformly slower agent.
+
+*Endpointing is STT-bound, not detector-bound.* Across every turn,
+`endpointing − STT finalisation = 251 ms`, against a configured
+`min_endpointing_delay` of 250 ms. The semantic turn detector is not the cost —
+waiting for Deepgram's final transcript is, and our floor is added on top. So
+lowering `min_delay` below ~250 ms would buy nothing while STT finalisation runs
+at 321 ms. Going faster means acting on interim transcripts, not turning a dial.
+I would have tuned the wrong parameter without measuring this.
+
 Two fields earn their place beyond the obvious:
 
 - **`connection_reused`** (STT and TTS) — direct evidence that provider

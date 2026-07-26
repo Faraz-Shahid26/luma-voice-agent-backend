@@ -14,6 +14,10 @@ tool calls, silence and human handoff.
 Click, allow the microphone, and talk. Worker runs on LiveKit Cloud in
 `eu-central`; frontend on Vercel.
 
+Measured on that deployment: **1455 ms p50** from end of user speech to first
+agent audio (max 1706 ms, n=10). Breakdown in
+[`EVALUATION_RESULTS.md`](EVALUATION_RESULTS.md).
+
 The `?code=` is required — the token route refuses to mint room-join tokens
 without it (see [`DECISIONS.md`](DECISIONS.md#11)). Rotate it any time by
 changing `ROOM_ACCESS_CODE` in Vercel. First connect after an idle period takes
