@@ -1,0 +1,38 @@
+[
+  {
+    "turn": 1,
+    "user_text": "Hi, I'd like to book a table for four on Friday at six PM.",
+    "e2e_from_speech_end_ms": 4141.4,
+    "endpointing_ms": 1136.2,
+    "transcription_ms": 1106.1,
+    "llm_ttft_ms": null,
+    "tts_ttfb_ms": null
+  },
+  {
+    "turn": 2,
+    "user_text": "Jordan Lee. My number is three one zero, five five five, zero one nine nine.",
+    "e2e_from_speech_end_ms": 4265.0,
+    "endpointing_ms": 5583.2,
+    "transcription_ms": 5555.8,
+    "llm_ttft_ms": null,
+    "tts_ttfb_ms": null
+  },
+  {
+    "turn": 3,
+    "user_text": "No notes, thank you.",
+    "e2e_from_speech_end_ms": 3641.1,
+    "endpointing_ms": 1664.6,
+    "transcription_ms": 1609.3,
+    "llm_ttft_ms": 757.3,
+    "tts_ttfb_ms": 425.0
+  },
+  {
+    "turn": 4,
+    "user_text": "Yes, please confirm that.",
+    "e2e_from_speech_end_ms": 3813.5,
+    "endpointing_ms": 914.4,
+    "transcription_ms": null,
+    "llm_ttft_ms": 1443.6,
+    "tts_ttfb_ms": 733.3
+  }
+]

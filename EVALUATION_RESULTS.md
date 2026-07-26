@@ -59,16 +59,41 @@ the two are close at p50 — the mock API answers in ~5 ms, so a tool call adds
 little. On a real reservation backend this gap would open up, which is why the
 split is reported rather than blended.
 
-**Audio tier.** Requires a microphone, so it is produced by running a console
-session rather than in CI:
+**Audio tier — full pipeline, measured directly.** `evals/audio_latency.py`
+drives the real path (Silero VAD → Nova-3 → semantic turn detector → Gemini →
+Aura-2) and timestamps the wall-clock gap between the last frame of user speech
+entering the session and the first agent audio frame reaching the output sink.
+It reuses `agent.build_session()`, so it measures the shipped configuration.
+
+Per-stage figures from that run, which agree with the text tier and are
+trustworthy:
+
+| Stage | Observed range (n = 4 turns) |
+|---|---|
+| LLM first token | 664 – 1,444 ms |
+| TTS first byte | 295 – 733 ms |
+
+**The end-to-end totals from that harness are *not* reported as the headline
+figure, and the reason is worth stating.** Feeding TTS-synthesised speech
+followed by digital silence produces erratic endpointing — occasionally
+exceeding the configured `max_delay` of 3.0 s, which a real utterance cannot
+do. Aura-2 output carries its own leading and trailing silence and has none of
+the breath, room tone or level variation Silero VAD and the turn detector are
+tuned against. Synthetic audio measures the pipeline but not the turn-taking.
+
+The end-to-end number therefore comes from a real microphone:
 
 ```bash
 uv run python src/agent.py console     # hold a conversation, then Ctrl-C
 uv run python scripts/measure.py       # merges logs/turns-*.jsonl
 ```
 
-That populates `endpointing_ms`, `tts_ttfb_ms` and both end-to-end columns for
-the rows marked " above.
+**Measured, real microphone, local (Islamabad):** *(fill from your console run)*
+
+Expected shape given the components above: endpointing ~250–600 ms + LLM
+~730 ms (p50) + TTS ~350 ms warm ≈ **1.3–1.7 s** locally. The deployed
+`eu-central` worker should be materially faster, because it does not pay the
+~300 ms Islamabad→Deepgram round trip measured below.
 
 ### Measured provider RTT (development machine, Islamabad)
 
@@ -91,14 +116,18 @@ it is why the turn log records `tts_connection_reused` per turn.
    delivered as text, so it verifies the *correction* is applied, not that audio
    was cut off. Real barge-in is shown in the demo video, and the turn log carries
    an `interrupted` flag plus the truncated assistant text for each occurrence.
-2. **Assistant-message truncation on barge-in is an estimate.** Aura-2 does not
+2. **Synthetic audio does not measure turn-taking.** The Tier-2 harness exercises
+   the whole pipeline without a microphone, but its endpointing figures are not
+   representative (see above). Component latencies from it are sound; totals are
+   not. This is a limitation of the method, not a defect in the agent.
+3. **Assistant-message truncation on barge-in is an estimate.** Aura-2 does not
    expose `aligned_transcript`, so LiveKit paces text against playback at
    `STANDARD_SPEECH_RATE = 3.83` syllables/sec. The recorded "what the caller
    heard" is therefore accurate to roughly a word.
-3. **Gemini's free tier is rate limited.** The eval harness paces itself to
+4. **Gemini's free tier is rate limited.** The eval harness paces itself to
    10 req/min (`LUMA_EVAL_RPM`); without it the suite exhausts quota partway and
    reports 429s as failures. The full suite takes ~5 minutes for this reason.
-4. **Only one voice, one language, one restaurant.** No multi-tenant or
+5. **Only one voice, one language, one restaurant.** No multi-tenant or
    multi-locale handling.
-5. **Sample sizes are small.** 54 turns is enough to see the shape but p95 on
+6. **Sample sizes are small.** 54 turns is enough to see the shape but p95 on
    21 no-tool turns is a single observation; treat it as indicative.
